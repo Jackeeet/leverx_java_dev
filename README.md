@@ -5,3 +5,5 @@ This repo is set up using several branches:
 - the ```master``` branch: just this file detailing how the repo is structured
 - ```hw1-base```: code and README.md for the 1st homework's base task (creating a simple program, compiling it, creating a JAR)
 - ```hw1-extlib```: 1st homework after adding an external library, recompiling and recreating the JAR
+- ```hw1-enriched```: 1st homework after enriching it with inner, nested, and anonymous classes as well as lambda expressions
+- ```hw1-anonymous```: 1st homework after replacing all classes with anonymous classes and lambda expressions
