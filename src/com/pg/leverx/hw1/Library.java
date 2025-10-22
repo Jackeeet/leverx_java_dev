@@ -1,7 +1,9 @@
 package com.pg.leverx.hw1;
 
+import org.apache.commons.lang3.RandomStringUtils;
+
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Random;
 
 public class Library {
 
@@ -13,16 +15,25 @@ public class Library {
     // out the mock data with data from a real database. But seeing as this is just
     // an exercise for creating some classes, I decided not to make it too complicated
     static {
-        Author shakespeare = new Author("William", "Shakespeare");
-        Author john = new Author("John", "Doe");
-        authors = new ArrayList<>(List.of(john, shakespeare));
+        Random r = new Random();
+        RandomStringUtils stringGenerator = RandomStringUtils.insecure();
+
+        authors = new ArrayList<>();
+        int authorCount = r.nextInt(4);
+        for (int i = 0; i < authorCount; i++) {
+            String randomName = stringGenerator.nextAlphabetic(2, 10);
+            String randomSurname = stringGenerator.nextAlphabetic(3, 15);
+            authors.add(new Author(randomName, randomSurname));
+        }
 
         books = new ArrayList<>();
-        books.add(new Book("Hamlet - Part I", shakespeare));
-        books.add(new Book("Hamlet - Part II", shakespeare));
-        books.add(new Book("The first book", john));
-        books.add(new Book("The second book (much better than the first one)", john));
-        books.add(new Book("The third book", john));
+        for (Author author : authors) {
+            int bookCount = r.nextInt(5);
+            for (int i = 0; i < bookCount; i++) {
+                String randomBookName = stringGenerator.nextAlphanumeric(3, 18);
+                books.add(new Book(randomBookName, author));
+            }
+        }
     }
 
     private static String getHeader(int itemCount, String itemType) {
