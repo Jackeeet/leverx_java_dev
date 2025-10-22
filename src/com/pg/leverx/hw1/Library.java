@@ -10,28 +10,44 @@ public class Library {
     private static final ArrayList<Author> authors;
     private static final ArrayList<Book> books;
 
-    // in a real project, I'd initialize these object in a class with an interface
-    // that mimics a database access interface, so that it would be easier to swap
-    // out the mock data with data from a real database. But seeing as this is just
-    // an exercise for creating some classes, I decided not to make it too complicated
     static {
-        Random r = new Random();
-        RandomStringUtils stringGenerator = RandomStringUtils.insecure();
+        // local class for encapsulating random generation logic
+        class RandomDataGenerator {
+            private final Random numGenerator;
+            private final RandomStringUtils stringGenerator;
 
+            RandomDataGenerator() {
+                this.numGenerator = new Random();
+                this.stringGenerator = RandomStringUtils.insecure();
+            }
+
+            public int getBoundedInt(int lowerBound, int upperBound) {
+                return this.numGenerator.nextInt(lowerBound, upperBound);
+            }
+
+            public String getString(int minLength, int maxLength, boolean alphanumeric) {
+                return alphanumeric ?
+                        this.stringGenerator.nextAlphanumeric(minLength, maxLength) :
+                        this.stringGenerator.nextAlphabetic(minLength, maxLength);
+            }
+        }
+
+        var gen = new RandomDataGenerator();
         authors = new ArrayList<>();
-        int authorCount = r.nextInt(4);
+        int authorCount = gen.getBoundedInt(0, 4);
         for (int i = 0; i < authorCount; i++) {
-            String randomName = stringGenerator.nextAlphabetic(2, 10);
-            String randomSurname = stringGenerator.nextAlphabetic(3, 15);
+            String randomName = gen.getString(2, 10, false);
+            String randomSurname = gen.getString(3, 15, false);
             authors.add(new Author(randomName, randomSurname));
         }
 
         books = new ArrayList<>();
         for (Author author : authors) {
-            int bookCount = r.nextInt(5);
+            int bookCount = gen.getBoundedInt(1, 5);
             for (int i = 0; i < bookCount; i++) {
-                String randomBookName = stringGenerator.nextAlphanumeric(3, 18);
-                books.add(new Book(randomBookName, author));
+                int bookCopyCount = gen.getBoundedInt(1, 3);
+                String bookTitle = gen.getString(3, 15, true);
+                books.add(new Book(bookTitle, author, bookCopyCount));
             }
         }
     }
@@ -47,13 +63,32 @@ public class Library {
             switch (args[0]) {
                 case "help":
                     System.out.println("Usage: com.pg.leverx.hw1.Library <list>");
-                    System.out.println("Accepted list values are \"books\" for a list of books or \"authors\" for a list of authors.");
+                    System.out.println("Accepted list values are \"books\" for a list of books, " +
+                            "\"authors\" for a list of authors, " +
+                            "and \"newspapers\" for the library newspaper."
+                    );
                     break;
                 case "books":
                     System.out.println(getHeader(Library.books.size(), "books"));
                     for (Book book : Library.books) {
-                        System.out.println(book.getFormattedTitleAndAuthor());
+                        System.out.println(book.getFormattedTitleAuthorAndCopies());
                     }
+                    break;
+                case "newspapers":
+                    // creating an anonymous class to create one instance of a custom library item
+                    LibraryItem newspaper = new LibraryItem() {
+                        @Override
+                        public String getTitle() {
+                            return "Library News";
+                        }
+
+                        @Override
+                        public String getFormattedTitleAndAuthor() {
+                            return this.getTitle() + ", The Library Press";
+                        }
+                    };
+                    System.out.println(getHeader(1, "newspapers"));
+                    System.out.println(newspaper.getFormattedTitleAndAuthor());
                     break;
                 case "authors":
                     System.out.println(getHeader(Library.authors.size(), "authors"));
@@ -62,7 +97,7 @@ public class Library {
                     }
                     break;
                 default:
-                    System.out.println("Invalid argument. Expected \"books\", \"authors\", or \"help\".");
+                    System.out.println("Invalid argument. Expected \"books\", \"authors\", \"newspapers\", or \"help\".");
             }
         }
     }
