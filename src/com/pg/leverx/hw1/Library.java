@@ -78,13 +78,8 @@ public class Library {
                     // creating an anonymous class to create one instance of a custom library item
                     LibraryItem newspaper = new LibraryItem() {
                         @Override
-                        public String getTitle() {
-                            return "Library News";
-                        }
-
-                        @Override
                         public String getFormattedTitleAndAuthor() {
-                            return this.getTitle() + ", The Library Press";
+                            return "Library News, The Library Press";
                         }
                     };
                     System.out.println(getHeader(1, "newspapers"));
