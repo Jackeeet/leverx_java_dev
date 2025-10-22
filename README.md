@@ -1,6 +1,6 @@
 # LeverX Java Development Course Homework
 
-## Homework 1 - Using an external library
+## Homework 1 - Adding ```inner```, ```nested```, ```local``` and ```anonymous``` classes
 
 ### Program Description
 
