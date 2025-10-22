@@ -1,6 +1,6 @@
 # LeverX Java Development Course Homework
 
-## Homework 1 - Base
+## Homework 1 - Using an external library
 
 ### Program Description
 
