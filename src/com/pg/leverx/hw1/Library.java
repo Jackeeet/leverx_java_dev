@@ -3,51 +3,97 @@ package com.pg.leverx.hw1;
 import org.apache.commons.lang3.RandomStringUtils;
 
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.Random;
 
 public class Library {
-
     private static final ArrayList<Author> authors;
     private static final ArrayList<Book> books;
 
     static {
-        // local class for encapsulating random generation logic
-        class RandomDataGenerator {
-            private final Random numGenerator;
-            private final RandomStringUtils stringGenerator;
+        // same interface as the previous RandomDataGenerator class
+        interface DataGenerator {
+            int getBoundedInt(int lowerBound, int upperBound);
 
-            RandomDataGenerator() {
-                this.numGenerator = new Random();
-                this.stringGenerator = RandomStringUtils.insecure();
-            }
-
-            public int getBoundedInt(int lowerBound, int upperBound) {
-                return this.numGenerator.nextInt(lowerBound, upperBound);
-            }
-
-            public String getString(int minLength, int maxLength, boolean alphanumeric) {
-                return alphanumeric ?
-                        this.stringGenerator.nextAlphanumeric(minLength, maxLength) :
-                        this.stringGenerator.nextAlphabetic(minLength, maxLength);
-            }
+            String getString(int minLength, int maxLength, boolean alphanumeric);
         }
 
-        var gen = new RandomDataGenerator();
+        // creating an instance of an anonymous class implementing the DataGenerator interface
+        DataGenerator gen = new DataGenerator() {
+            @Override
+            public int getBoundedInt(int lowerBound, int upperBound) {
+                return (new Random()).nextInt(lowerBound, upperBound);
+            }
+
+            @Override
+            public String getString(int minLength, int maxLength, boolean alphanumeric) {
+                return alphanumeric ?
+                        (RandomStringUtils.insecure()).nextAlphanumeric(minLength, maxLength) :
+                        (RandomStringUtils.insecure()).nextAlphabetic(minLength, maxLength);
+            }
+        };
+
         authors = new ArrayList<>();
-        int authorCount = gen.getBoundedInt(0, 4);
-        for (int i = 0; i < authorCount; i++) {
-            String randomName = gen.getString(2, 10, false);
-            String randomSurname = gen.getString(3, 15, false);
-            authors.add(new Author(randomName, randomSurname));
+        for (int i = 0; i < gen.getBoundedInt(0, 4); i++) {
+            int authorNumber = i + 1;
+            // creating anonymous class instances instead of the original Author class
+            authors.add(new Author() {
+                private String name = "Author";
+                private String surname = "Anonymous";
+
+                @Override
+                public String getName() {
+                    return this.name;
+                }
+
+                @Override
+                public String getSurname() {
+                    return surname;
+                }
+
+                @Override
+                public void setSurname(String surname) {
+                    this.surname = surname;
+                }
+
+                @Override
+                public void setName(String name) {
+                    if (name == null || name.isBlank()) {
+                        throw new IllegalArgumentException("Author name can not be null or empty");
+                    }
+                    this.name = name;
+                }
+
+                @Override
+                public String getFormattedNameSurname() {
+                    return "Anonymous author #" + authorNumber;
+                }
+
+                @Override
+                public String toString() {
+                    return this.name + " " + this.surname;
+                }
+
+                @Override
+                public boolean equals(Object o) {
+                    if (o == null || getClass() != o.getClass()) return false;
+                    Author author = (Author) o;
+                    return Objects.equals(name, author.getName()) && Objects.equals(surname, author.getSurname());
+                }
+
+                @Override
+                public int hashCode() {
+                    return Objects.hash(name, surname);
+                }
+            });
         }
 
         books = new ArrayList<>();
         for (Author author : authors) {
             int bookCount = gen.getBoundedInt(1, 5);
             for (int i = 0; i < bookCount; i++) {
-                int bookCopyCount = gen.getBoundedInt(1, 3);
                 String bookTitle = gen.getString(3, 15, true);
-                books.add(new Book(bookTitle, author, bookCopyCount));
+                books.add(new Book(bookTitle, author, gen.getBoundedInt(1, 3)));
             }
         }
     }
@@ -75,13 +121,8 @@ public class Library {
                     }
                     break;
                 case "newspapers":
-                    // creating an anonymous class to create one instance of a custom library item
-                    LibraryItem newspaper = new LibraryItem() {
-                        @Override
-                        public String getFormattedTitleAndAuthor() {
-                            return "Library News, The Library Press";
-                        }
-                    };
+                    // replaced an anonymous class with a lambda expression
+                    LibraryItem newspaper = () -> "Library News, The Library Press";
                     System.out.println(getHeader(1, "newspapers"));
                     System.out.println(newspaper.getFormattedTitleAndAuthor());
                     break;

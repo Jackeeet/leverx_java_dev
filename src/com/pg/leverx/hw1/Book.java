@@ -8,6 +8,24 @@ public class Book implements LibraryItem {
     private Author author;
     private final ArrayList<BookCopy> physicalCopies;
 
+    // this interface replaces the inner BookCopy class.
+    public interface BookCopy {
+        BookStatus getStatus();
+
+        void setStatus(BookStatus status);
+
+        String getBookCopyTitle();
+    }
+
+    // this interface replaces the static nested BookStatus class.
+    public interface BookStatus {
+        boolean isLoaned();
+
+        void setLoaned(boolean isLoaned, String loanedUserId);
+
+        String getLoanedUserId();
+    }
+
     public Book(String title, Author author) {
         this.title = title;
         this.author = author;
@@ -19,7 +37,47 @@ public class Book implements LibraryItem {
         this.author = author;
         this.physicalCopies = new ArrayList<>(numCopies);
         for (int i = 0; i < numCopies; i++) {
-            this.physicalCopies.add(new BookCopy(i + 1));
+            int copyNumber = i + 1;
+            // creating an anonymous class instance instead of using an inner class
+            BookCopy copy = new BookCopy() {
+                // using another anonymous class instance instead of using a static nested class
+                BookStatus status = new BookStatus() {
+                    boolean isLoaned = false;
+                    String loanedUserId = null;
+
+                    @Override
+                    public boolean isLoaned() {
+                        return this.isLoaned;
+                    }
+
+                    @Override
+                    public void setLoaned(boolean isLoaned, String loanedUserId) {
+                        this.isLoaned = isLoaned;
+                        this.loanedUserId = loanedUserId;
+                    }
+
+                    @Override
+                    public String getLoanedUserId() {
+                        return this.loanedUserId;
+                    }
+
+
+                };
+                final String bookCopyTitle = getFormattedTitleAndAuthor() + " (physical copy #" + copyNumber + ")";
+
+                public BookStatus getStatus() {
+                    return status;
+                }
+
+                public void setStatus(BookStatus status) {
+                    this.status = status;
+                }
+
+                public String getBookCopyTitle() {
+                    return bookCopyTitle;
+                }
+            };
+            this.physicalCopies.add(copy);
         }
     }
 
@@ -79,60 +137,5 @@ public class Book implements LibraryItem {
             throw new IllegalArgumentException("copy can not be null");
         }
         this.physicalCopies.add(copy);
-    }
-
-    // this nested class accesses Book's instance method getFormattedTitleAndAuthor,
-    // so it's not static
-    public class BookCopy {
-        private BookStatus status;
-        private final String bookCopyTitle;
-
-        public BookCopy() {
-            this.bookCopyTitle = getFormattedTitleAndAuthor() + " (physical copy)";
-            this.status = new BookStatus();
-        }
-
-        public BookCopy(int copyNumber) {
-            this.bookCopyTitle = getFormattedTitleAndAuthor() + " (physical copy #" + copyNumber + ")";
-            this.status = new BookStatus();
-        }
-
-        public BookStatus getStatus() {
-            return status;
-        }
-
-        public void setStatus(BookStatus status) {
-            this.status = status;
-        }
-
-        public String getBookCopyTitle() {
-            return bookCopyTitle;
-        }
-    }
-
-    // this nested class does not access Book's private fields/methods, so it is static
-    public static class BookStatus {
-        private boolean isLoaned;
-        private String loanedUserId;
-
-        public BookStatus() {
-        }
-
-        public BookStatus(boolean isLoaned, String loanedUserId) {
-            this.setLoaned(isLoaned, loanedUserId);
-        }
-
-        public boolean isLoaned() {
-            return this.isLoaned;
-        }
-
-        public void setLoaned(boolean isLoaned, String loanedUserId) {
-            this.isLoaned = isLoaned;
-            this.loanedUserId = loanedUserId;
-        }
-
-        public String getLoanedUserId() {
-            return loanedUserId;
-        }
     }
 }

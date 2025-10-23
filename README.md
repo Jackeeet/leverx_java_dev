@@ -1,6 +1,6 @@
 # LeverX Java Development Course Homework
 
-## Homework 1 - Adding ```inner```, ```nested```, ```local``` and ```anonymous``` classes
+## Homework 1 - Using anonymous classes and lambda expressions
 
 ### Program Description
 
@@ -22,6 +22,16 @@ method, and so are guaranteed to only contain letters.
 
 Book titles may contain numbers, as they are generated using the [nextAlphanumeric(int, int)](https://commons.apache.org/proper/commons-lang/apidocs/org/apache/commons/lang3/RandomStringUtils.html#nextAlphanumeric(int,int)) method.
 
+In this version of the program, the original `Author` class is replaced by an interface with the same name 
+and instantiated as an anonymous class.
+
+The `Book`'s inner class `BookCopy` and the static nested class `BookStatus` are replaced by their
+corresponding interfaces and instantiated as anonymous classes.
+
+The `Library`'s local `RandomDataGenerator` class is replaced by the `DataGenerator` interface and instantiated as an anonymous class.
+
+Finally, the anonymous `LibraryItem` class that was used to create a single newspaper instance is replaced by a lambda expression.
+
 ### Compiling the Program in the Console
 
 To compile the program in the console, go to its root directory and run ```javac```,
@@ -31,19 +41,24 @@ specifying the classpath to the external library JAR using the ```-cp``` option:
 javac -d <path_to_output_directory> -cp "lib\commons-lang3-3.19.0\commons-lang3-3.19.0.jar" src\com\pg\leverx\hw1\*.java
 ```
 
-### Compilation results with ```inner```, ```nested```, ```local``` and ```anonymous``` classes
+### Compilation results with anonymous classes and lambda expressions
 
 After running the previous ```javac``` command, the ```out``` directory (that was used for the compiler output) 
 contains the following files:
 
-- ```Author.class```: class file for the Author class
+- ```Author.class```: class file for the Author interface 
 - ```Book.class```: class file for the Book class
-- ```Book$BookCopy.class```: class file for the inner BookCopy class
-- ```Book$BookStatus.class```: class file for the static nested BookStatus class
+- ```Book$1.class```: class file for the anonymous class replacing the inner `BookCopy` class
+- ```Book$1$1.class```: class file for the anonymous class replacing the static nested `BookStatus` class
+- ```Book$BookCopy.class```: class file for the `BookCopy` interface 
+- ```Book$BookStatus.class```: class file for the `BookStatus` interface
 - ```Library.class:``` class file for the Library class
-- ```Library$1.class```: class file for the anonymous class (used for representing a newspaper instance)
-- ```Library$1RandomDataGenerator.class```: class file for a local class (wrapping random generation logic)
+- ```Library$1.class```: class file for the anonymous class implementing the `DataGenerator` interface
+- ```Library$1DataGenerator.class```: class file for the `DataGenerator` interface
+- ```Library$2.class```: class file for the anonymous class implementing the `Author` interface
 - ```LibraryItem.class```: class file for the LibraryItem interface
+
+There is no file for the lambda expression, as it is translated at runtime.
 
 ### Running the program in the Console
 
@@ -55,21 +70,14 @@ java -cp "<class files folder>;lib\commons-lang3-3.19.0\commons-lang3-3.19.0.jar
 
 Running the app with the ```books``` argument will print a message similar to the following:
 ```
-There are 6 books in the library
-"fG9C1uckmQGs" by oHM VYqaCQtQhZeX, 1 copies
-"Wbae" by oHM VYqaCQtQhZeX, 1 copies
-"RNCmP6FMJi" by oHM VYqaCQtQhZeX, 2 copies
-"nJc1WvS" by nFLho vTmLNE, 2 copies
-"mJqLtJycZRgW" by fV eaDMjLHkPE, 1 copies
-"1M7" by fV eaDMjLHkPE, 1 copies
+There are 1 books in the library
+"diBeW" by Author Anonymous, 2 copies
 ```
 Running it with the ```authors``` argument will print a message like the following:
 
 ```
-There are 3 authors in the library
-baHfw, lb
-gVE, yBqKeh
-MsgvlsTgpfcPyF, VW
+There are 1 authors in the library
+Anonymous author #1
 ```
 Running it with the ```newspapers``` argument produces the following output:
 ```
