@@ -7,3 +7,4 @@ This repo is set up using several branches:
 - `hw1-extlib`: 1st homework after adding an external library, recompiling and recreating the JAR
 - `hw1-enriched`: 1st homework after enriching it with inner, nested, local, and anonymous classes
 - `hw1-anonymous`: 1st homework after replacing all classes with anonymous classes and lambda expressions
+- `hw2-threads`: code and README.md for the 2nd homework (threads)
