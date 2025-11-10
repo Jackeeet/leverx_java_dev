@@ -1,101 +1,92 @@
 # LeverX Java Development Course Homework
 
-## Homework 2 - Using collections, multithreading, and streams
+## Homework 3 - Adding reservation functionality
 
 ### Program Description
 
-The program simulates a store by creating several customers who place orders on products from the store's catalog.
+The program simulates a store by creating several customers who place orders or reservations on products
+from the store's catalog.
 
-The catalog is created on-demand based on the contents of the warehouse, which is represented 
-by a `ConcurrentHashMap<Product, Integer>`. 
+When a customer places a reservation, the requested quantity becomes unavailable to other customers, but it is
+kept in the warehouse. A customer may cancel a reservation, returning the reserved quantity to the available stock.
+If a customer tries to reserve more items than are available in stock, the reservation is not placed.
 
-The program is based on the producer-consumer pattern, where producers (`Customer`s) put their orders into 
-a `BlockingQueue<Order>`, and consumers (`OrderWorker`s) take them from the queue and try fulfilling them.
+When an order is placed and taken up for processing, if there's enough of the ordered product available (in stock and
+not reserved), the order will be marked as `PROCESSED_FULFILLED`, and the required quantity of the product will be
+removed from the warehouse. If an order can't be fulfilled because another customer's order/reservation for the same
+product has already gone through, and the warehouse no longer has the required amount of items in stock, the order
+will be marked as `PROCESSED_NOT_FULFILLED`, and no extra items will be removed from the warehouse.
 
-When processing an order, the `OrderWorker` uses the `ConcurrentHashMap.computeIfPresent()` method to safely 
-update the remaining product quantity in the warehouse. 
+### Program Behaviour
 
-If there's enough of the ordered product in stock, the order will be marked as `PROCESSED_FULFILLED`, and the required
-quantity of the product will be removed from the warehouse.
-If an order can't be fulfilled because another customer's order for the same product has already gone through, 
-and the warehouse no longer has the required amount of items in stock, the order will be marked 
-as `PROCESSED_NOT_FULFILLED`, and no extra items will be removed from the warehouse. 
+As soon as it's started, the program will fill the warehouse with a random number of items in the range
+`[1, max number of products (default 10)]`, and then output their IDs, price, and random quantity
+in the range `[1, max quantity (default 20)]`.
 
-### Compiling the Program
-
-The program uses the [Apache Commons Lang 3.19.0](https://commons.apache.org/proper/commons-lang/download_lang.cgi) 
-library. To compile the program, create a `lib` directory and place the library JAR there, then run the following command:
-
-``` 
-javac -d <path_to_output_directory> -cp "lib\commons-lang3-3.19.0.jar" src\com\pg\leverx\hw2\*.java
-```
-
-### Running the Program
-
-To run the compiled program, execute the following command:
+For example, if the program is run with the parameters `5` (customers), `3` (workers), `7` (max products), `100`
+(max quantity), the output may be as following:
 
 ```
-java -cp "<class files folder>;lib\commons-lang3-3.19.0.jar" com.pg.leverx.hw2.StoreThreads <number of customers> <number of workers> [max number of products] [max quantity] [debug (true|false)]
+There are 7 products in the warehouse:
+[Product] ID: 1, price = 979.94 (67)
+[Product] ID: 2, price = 73.30 (70)
+[Product] ID: 3, price = 42.56 (12)
+[Product] ID: 4, price = 412.02 (66)
+[Product] ID: 5, price = 688.38 (75)
+[Product] ID: 6, price = 979.18 (82)
+[Product] ID: 7, price = 574.37 (89)
 ```
 
-The program will immediately fill the warehouse with a random number of items in the range 
-`[1, max number of products (default 10)]`, and then output their IDs, price, and random quantity 
-in the range `[1, max quantity (default 20)]`. 
-
-For example, if the program is run with the parameters `5` (customers), `3` (workers), `7` (max products), `10` (max quantity), 
-the output may be as following:
-```
-There are 6 products in the warehouse:
-[Product] ID: 1, price = 339.79 (x6)
-[Product] ID: 2, price = 132.98 (x4)
-[Product] ID: 3, price = 560.80 (x8)
-[Product] ID: 4, price = 827.85 (x3)
-[Product] ID: 5, price = 335.84 (x10)
-[Product] ID: 6, price = 999.09 (x1)
-```
-Then, consumers will automatically start placing orders, while the workers will start processing them. 
+Then, consumers will automatically start placing either reservations or orders. If a customer places a reservation,
+after a while it may cancel it, returning the reserved stock to the warehouse. An order can't be cancelled.
+At the same time as the customers are acting, order workers will process placed orders.
 The output will be similar to the following:
-``` 
-Customer 3 placed an order for product 6 x1
-[Worker 1] Order 8436561818 from customer 5 fulfilled
-[Worker 1] Order 0894377765 from customer 4 fulfilled
-[Worker 2] Order 0817263454 from customer 3 not fulfilled
-Customer 1 placed an order for product 6 x1
-Customer 4 placed an order for product 6 x1
-Customer 5 placed an order for product 3 x5
-[Worker 3] Order 3982986910 from customer 2 fulfilled
-[Worker 1] Order 8604501132 from customer 1 not fulfilled
-Customer 2 placed an order for product 2 x1
-```
-After all the orders are processed, the program will compute the store analytics.
 
-If the `debug` option was specified, the program will output the state of the warehouse after processing the orders, 
-and a list of sold products similar to the following:
+``` 
+Customer 5 placed an order for product 2 x35
+Customer 3 placed an order for product 3 x6
+Customer 4 placed an order for product 5 x30
+Customer 1 placed an order for product 1 x27
+[Worker 2] Order 6581811092 from customer 4 fulfilled
+[Worker 1] Order 7316796780 from customer 1 fulfilled
+[Worker 2] Order 4198935557 from customer 5 fulfilled
+[Worker 3] Order 5441338816 from customer 3 fulfilled
+Customer 2 placed a reservation for product 2 x23
+Customer 2 cancelled a reservation for product 2 x23
+```
+
+After all the orders and reservations are processed, if the `debug` option was specified, the program will
+output the state of the warehouse after processing the orders, and a list of sold products similar to the following:
+
 ``` 
 ----
 Current warehouse status:
-[Product] ID: 1, price = 339.79 (x6)
-[Product] ID: 2, price = 132.98 (x3)
-[Product] ID: 3, price = 560.80 (x3)
-[Product] ID: 4, price = 827.85 (x3)
-[Product] ID: 5, price = 335.84 (x10)
-[Product] ID: 6, price = 999.09 (x0)
+[Product] ID: 1, price = 979.94 (total: 40, available: 40, reserved: 0)
+[Product] ID: 2, price = 73.30 (total: 35, available: 35, reserved: 0)
+[Product] ID: 3, price = 42.56 (total: 6, available: 6, reserved: 0)
+[Product] ID: 4, price = 412.02 (total: 66, available: 66, reserved: 0)
+[Product] ID: 5, price = 688.38 (total: 45, available: 45, reserved: 0)
+[Product] ID: 6, price = 979.18 (total: 82, available: 82, reserved: 0)
+[Product] ID: 7, price = 574.37 (total: 89, available: 89, reserved: 0)
 ----
 Sold products info:
-[Product] ID: 2, price = 132.98 (x1, 132.98)
-[Product] ID: 3, price = 560.80 (x5, 2804.00)
-[Product] ID: 6, price = 999.09 (x1, 999.09)
+[Product] ID: 1, price = 979.94 (x27, 26458.38)
+[Product] ID: 2, price = 73.30 (x35, 2565.50)
+[Product] ID: 3, price = 42.56 (x6, 255.36)
+[Product] ID: 5, price = 688.38 (x30, 20651.40)
 ----
 ```
-Regardless of the `debug` option, the program will output the store analytics similar to the following:
+
+Regardless of the `debug` option, at the end the program will output the store analytics similar to the following:
+
 ``` 
 Store analytics:
-- orders processed: 5
-- orders fulfilled successfully: 3
-- total profits: 3936.07
-- top 3 bestsellers:
-  1) Product 3, 5 items sold
-  2) Product 2, 1 items sold
-  3) Product 6, 1 items sold
+- orders processed: 4
+- orders fulfilled successfully: 4
+- total profits: 49930.64
+- top 3 bestsellers: 
+  1) Product 2, 35 items sold
+  2) Product 5, 30 items sold
+  3) Product 1, 27 items sold
 ```
 
